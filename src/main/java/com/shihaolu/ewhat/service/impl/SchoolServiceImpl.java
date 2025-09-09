@@ -10,9 +10,11 @@ import com.shihaolu.ewhat.constant.CommonConstant;
 import com.shihaolu.ewhat.exception.BusinessException;
 import com.shihaolu.ewhat.exception.ThrowUtils;
 import com.shihaolu.ewhat.model.dto.school.SchoolQueryRequest;
+import com.shihaolu.ewhat.model.entity.Product;
 import com.shihaolu.ewhat.model.entity.School;
 import com.shihaolu.ewhat.model.entity.User;
 import com.shihaolu.ewhat.model.enums.StatusEnum;
+import com.shihaolu.ewhat.model.vo.ProductVO;
 import com.shihaolu.ewhat.model.vo.SchoolVO;
 import com.shihaolu.ewhat.service.UserService;
 import com.shihaolu.ewhat.service.SchoolService;
@@ -24,6 +26,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -118,6 +122,18 @@ public class SchoolServiceImpl extends ServiceImpl<SchoolMapper, School>
         List<SchoolVO> schoolVOList = schoolList.stream().map(SchoolVO::objToVo).collect(Collectors.toList());
         schoolVOPage.setRecords(schoolVOList);
         return schoolVOPage;
+    }
+
+    @Override
+    public List<SchoolVO> getSchoolVOList(List<School> schoolList) {
+        if (schoolList == null || schoolList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<SchoolVO> list = new ArrayList<>(schoolList.size());
+        for (School school : schoolList) {
+            list.add(SchoolVO.objToVo(school));
+        }
+        return list;
     }
 
 }

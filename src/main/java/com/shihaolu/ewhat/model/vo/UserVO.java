@@ -13,10 +13,24 @@ import lombok.Data;
 @Data
 public class UserVO implements Serializable {
 
+
+    private static final long serialVersionUID = 2832649867531300592L;
+
     /**
-     * id
+     * 用户 id
      */
     private Long id;
+
+    /**
+     * 用户账号
+     */
+    private String userAccount;
+
+    /**
+     * 用户密码
+     */
+    private String userPassword;
+
 
     /**
      * 用户昵称
@@ -39,9 +53,14 @@ public class UserVO implements Serializable {
     private String userRole;
 
     /**
-     * 创建时间
+     * 所属学校ID
      */
-    private Date createTime;
+    private Long schoolId;
 
-    private static final long serialVersionUID = 1L;
+    /**
+     * 用户积分
+     */
+    private Integer points;
+
+
 }

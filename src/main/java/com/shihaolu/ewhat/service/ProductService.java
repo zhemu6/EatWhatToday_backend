@@ -9,6 +9,7 @@ import com.shihaolu.ewhat.model.entity.Product;
 import com.shihaolu.ewhat.model.vo.ProductVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author lushihao
@@ -25,4 +26,5 @@ public interface ProductService extends IService<Product> {
 
     Page<ProductVO> getProductVOPage(Page<Product> productPage);
 
+    List<ProductVO> getProductVOList(List<Product> productList);
 }

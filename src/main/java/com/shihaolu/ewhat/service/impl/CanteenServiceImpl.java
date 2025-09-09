@@ -13,10 +13,12 @@ import com.shihaolu.ewhat.exception.ThrowUtils;
 import com.shihaolu.ewhat.mapper.CanteenMapper;
 import com.shihaolu.ewhat.model.dto.canteen.CanteenQueryRequest;
 import com.shihaolu.ewhat.model.entity.Canteen;
+import com.shihaolu.ewhat.model.entity.Dishes;
 import com.shihaolu.ewhat.model.entity.School;
 import com.shihaolu.ewhat.model.entity.User;
 import com.shihaolu.ewhat.model.enums.StatusEnum;
 import com.shihaolu.ewhat.model.vo.CanteenVO;
+import com.shihaolu.ewhat.model.vo.DishesVO;
 import com.shihaolu.ewhat.model.vo.SchoolVO;
 import com.shihaolu.ewhat.service.CanteenService;
 import com.shihaolu.ewhat.service.SchoolService;
@@ -28,6 +30,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -152,6 +156,19 @@ public class CanteenServiceImpl extends ServiceImpl<CanteenMapper, Canteen>
         List<CanteenVO> canteenVOList = canteenList.stream().map(CanteenVO::objToVo).collect(Collectors.toList());
         canteenVOPage.setRecords(canteenVOList);
         return canteenVOPage;
+    }
+
+    @Override
+    public List<CanteenVO> getCanteenVOList(List<Canteen> canteenList) {
+        if (canteenList == null || canteenList.isEmpty()) {
+            // 或者 new ArrayList<>()
+            return Collections.emptyList();
+        }
+        List<CanteenVO> list = new ArrayList<>(canteenList.size());
+        for (Canteen  canteen : canteenList) {
+            list.add(CanteenVO.objToVo(canteen));
+        }
+        return list;
     }
 }
 

@@ -11,9 +11,11 @@ import com.shihaolu.ewhat.exception.BusinessException;
 import com.shihaolu.ewhat.exception.ThrowUtils;
 import com.shihaolu.ewhat.mapper.ProductMapper;
 import com.shihaolu.ewhat.model.dto.product.ProductQueryRequest;
+import com.shihaolu.ewhat.model.entity.Dishes;
 import com.shihaolu.ewhat.model.entity.Product;
 import com.shihaolu.ewhat.model.entity.User;
 import com.shihaolu.ewhat.model.enums.StatusEnum;
+import com.shihaolu.ewhat.model.vo.DishesVO;
 import com.shihaolu.ewhat.model.vo.ProductVO;
 import com.shihaolu.ewhat.service.ProductService;
 import com.shihaolu.ewhat.utils.SqlUtils;
@@ -23,6 +25,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -139,6 +143,18 @@ public class ProductServiceImpl extends ServiceImpl<ProductMapper, Product>
         List<ProductVO> productVOList = productList.stream().map(ProductVO::objToVo).collect(Collectors.toList());
         productVOPage.setRecords(productVOList);
         return productVOPage;
+    }
+
+    @Override
+    public List<ProductVO> getProductVOList(List<Product> productList) {
+        if (productList == null || productList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<ProductVO> list = new ArrayList<>(productList.size());
+        for (Product product : productList) {
+            list.add(ProductVO.objToVo(product));
+        }
+        return list;
     }
 
 }

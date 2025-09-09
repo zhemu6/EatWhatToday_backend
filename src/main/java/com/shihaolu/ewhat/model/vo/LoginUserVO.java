@@ -19,6 +19,17 @@ public class LoginUserVO implements Serializable {
     private Long id;
 
     /**
+     * 用户账号
+     */
+    private String userAccount;
+
+    /**
+     * 用户密码
+     */
+    private String userPassword;
+
+
+    /**
      * 用户昵称
      */
     private String userName;
@@ -39,14 +50,14 @@ public class LoginUserVO implements Serializable {
     private String userRole;
 
     /**
-     * 创建时间
+     * 所属学校ID
      */
-    private Date createTime;
+    private Long schoolId;
 
     /**
-     * 更新时间
+     * 用户积分
      */
-    private Date updateTime;
+    private Integer points;
 
     private static final long serialVersionUID = 1L;
 }

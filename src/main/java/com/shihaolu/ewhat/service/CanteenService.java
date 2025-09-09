@@ -10,6 +10,7 @@ import com.shihaolu.ewhat.model.entity.Canteen;
 import com.shihaolu.ewhat.model.vo.CanteenVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author lushihao
@@ -25,4 +26,6 @@ public interface CanteenService extends IService<Canteen> {
     QueryWrapper<Canteen> getQueryWrapper(CanteenQueryRequest canteenQueryRequest);
 
     Page<CanteenVO> getCanteenVOPage(Page<Canteen> canteenPage);
+
+    List<CanteenVO> getCanteenVOList(List<Canteen> canteenList);
 }

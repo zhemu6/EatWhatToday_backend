@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shihaolu.ewhat.mapper.ExchangeOrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.shihaolu.ewhat.model.entity.ExchangeOrder">
+            <id property="id" column="id" />
+            <result property="orderNo" column="orderNo" />
+            <result property="userId" column="userId" />
+            <result property="productId" column="productId" />
+            <result property="productName" column="productName" />
+            <result property="pointsUsed" column="pointsUsed" />
+            <result property="quantity" column="quantity" />
+            <result property="status" column="status" />
+            <result property="contactInfo" column="contactInfo" />
+            <result property="schoolId" column="schoolId" />
+            <result property="remark" column="remark" />
+            <result property="secretKey" column="secretKey" />
+            <result property="processedAt" column="processedAt" />
+            <result property="completedAt" column="completedAt" />
+            <result property="createTime" column="createTime" />
+            <result property="updateTime" column="updateTime" />
+            <result property="isDelete" column="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,orderNo,userId,productId,productName,pointsUsed,
+        quantity,status,contactInfo,schoolId,remark,
+        secretKey,processedAt,completedAt,createTime,updateTime,
+        isDelete
+    </sql>
+</mapper>

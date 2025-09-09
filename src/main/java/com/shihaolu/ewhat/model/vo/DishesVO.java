@@ -24,7 +24,7 @@ public class DishesVO implements Serializable {
     /**
      * 所属食堂ID
      */
-    private Integer canteenId;
+    private Long canteenId;
 
     /**
      * 菜品名称

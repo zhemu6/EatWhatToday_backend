@@ -24,10 +24,13 @@ import com.shihaolu.ewhat.service.UserService;
 import com.shihaolu.ewhat.utils.SqlUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -48,7 +51,7 @@ public class DishesServiceImpl extends ServiceImpl<DishesMapper, Dishes>
     public void validDishes(Dishes dishes, boolean add) {
         ThrowUtils.throwIf(dishes == null, ErrorCode.PARAMS_ERROR);
         // 从对象中取值
-        Integer canteenId = dishes.getCanteenId();
+        Long canteenId = dishes.getCanteenId();
         String name = dishes.getName();
         String description = dishes.getDescription();
         Integer price = dishes.getPrice();
@@ -116,7 +119,7 @@ public class DishesServiceImpl extends ServiceImpl<DishesMapper, Dishes>
         }
 
         Long id = dishesQueryRequest.getId();
-        Integer canteenId = dishesQueryRequest.getCanteenId();
+        Long canteenId = dishesQueryRequest.getCanteenId();
         String name = dishesQueryRequest.getName();
         String description = dishesQueryRequest.getDescription();
         Integer price = dishesQueryRequest.getPrice();
@@ -151,6 +154,19 @@ public class DishesServiceImpl extends ServiceImpl<DishesMapper, Dishes>
         dishesVOPage.setRecords(dishesVOList);
         return dishesVOPage;
     }
+
+    @Override
+    public List<DishesVO> getDishesVOList(List<Dishes> dishesList) {
+        if (dishesList == null || dishesList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<DishesVO> list = new ArrayList<>(dishesList.size());
+        for (Dishes dishes : dishesList) {
+            list.add(DishesVO.objToVo(dishes));
+        }
+        return list;
+    }
+
 }
 
 

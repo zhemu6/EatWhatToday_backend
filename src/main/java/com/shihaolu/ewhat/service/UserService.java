@@ -128,4 +128,5 @@ public interface UserService extends IService<User> {
      */
     QueryWrapper<User> getQueryWrapper(UserQueryRequest userQueryRequest);
 
+    boolean updateUserPoints(Long userId, int pointsToAdd);
 }

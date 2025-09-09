@@ -13,21 +13,21 @@ import com.shihaolu.ewhat.exception.ThrowUtils;
 import com.shihaolu.ewhat.model.dto.dishes.DishesAddRequest;
 import com.shihaolu.ewhat.model.dto.dishes.DishesQueryRequest;
 import com.shihaolu.ewhat.model.dto.dishes.DishesUpdateRequest;
+import com.shihaolu.ewhat.model.entity.Canteen;
 import com.shihaolu.ewhat.model.entity.Dishes;
 import com.shihaolu.ewhat.model.entity.User;
 import com.shihaolu.ewhat.model.enums.StatusEnum;
+import com.shihaolu.ewhat.model.vo.CanteenVO;
 import com.shihaolu.ewhat.model.vo.DishesVO;
 import com.shihaolu.ewhat.service.DishesService;
 import com.shihaolu.ewhat.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * @author: lushihao
@@ -148,6 +148,49 @@ public class DishesController {
         return ResultUtils.success(dishesService.getDishesVOPage(dishesPage));
     }
 
+    /**
+     * 获取菜品列表（非分页）
+     *
+     * @param dishesQueryRequest 查询条件
+     * @return 菜品列表
+     */
+    @PostMapping("/list/vo")
+    public BaseResponse<List<DishesVO>> listDishesVO(@RequestBody DishesQueryRequest dishesQueryRequest) {
+        // 创建查询条件
+        QueryWrapper<Dishes> queryWrapper = dishesService.getQueryWrapper(dishesQueryRequest);
 
+        // 只返回启用的菜品
+        queryWrapper.eq("status", StatusEnum.ENABLED.getValue());
+
+        // 获取菜品列表
+        List<Dishes> dishesList = dishesService.list(queryWrapper);
+
+        // 转换为VO列表
+        List<DishesVO> dishesVOList = dishesService.getDishesVOList(dishesList);
+
+        return ResultUtils.success(dishesVOList);
+    }
+
+    @GetMapping("/get")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Dishes> getDishesById(long id, HttpServletRequest request) {
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        // 查询数据库
+        Dishes dishes = dishesService.getById(id);
+        ThrowUtils.throwIf(dishes == null, ErrorCode.NOT_FOUND_ERROR);
+        // 获取封装类
+        return ResultUtils.success(dishes);
+    }
+
+
+    @GetMapping("/get/vo")
+    public BaseResponse<DishesVO> getDishesVOById(long id, HttpServletRequest request) {
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        // 查询数据库
+        Dishes dishes = dishesService.getById(id);
+        ThrowUtils.throwIf(dishes == null, ErrorCode.NOT_FOUND_ERROR);
+        return ResultUtils.success(DishesVO.objToVo(dishes));
+    }
+    
 }
 

@@ -272,6 +272,23 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
+    public boolean updateUserPoints(Long userId, int pointsToAdd) {
+        User user = this.getById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND_ERROR, "用户不存在");
+        }
+
+        int newPoints = user.getPoints() + pointsToAdd;
+        if (newPoints < 0) {
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "积分不足");
+        }
+        User updateUser = new User();
+        updateUser.setId(userId);
+        updateUser.setPoints(newPoints);
+        return this.updateById(updateUser);
+    }
+
+    @Override
     public User getOrCreateUserByWxMiniApp(String openid, WxMaUserInfo wxMaUserInfo) {
         if (StringUtils.isBlank(openid)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "openid不能为空");

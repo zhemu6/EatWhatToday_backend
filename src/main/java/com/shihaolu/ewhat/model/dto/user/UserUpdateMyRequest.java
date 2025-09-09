@@ -23,9 +23,15 @@ public class UserUpdateMyRequest implements Serializable {
     private String userAvatar;
 
     /**
-     * 简介
+     * 用户简介
      */
     private String userProfile;
+
+    /**
+     * 所属学校ID
+     */
+    private Long schoolId;
+
 
     private static final long serialVersionUID = 1L;
 }

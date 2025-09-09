@@ -6,20 +6,22 @@ import com.shihaolu.ewhat.common.BaseResponse;
 import com.shihaolu.ewhat.common.DeleteRequest;
 import com.shihaolu.ewhat.common.ErrorCode;
 import com.shihaolu.ewhat.common.ResultUtils;
-import com.shihaolu.ewhat.config.WxOpenConfig;
 import com.shihaolu.ewhat.constant.UserConstant;
 import com.shihaolu.ewhat.exception.BusinessException;
 import com.shihaolu.ewhat.exception.ThrowUtils;
-import com.shihaolu.ewhat.model.dto.user.UserAddRequest;
-import com.shihaolu.ewhat.model.dto.user.UserLoginRequest;
-import com.shihaolu.ewhat.model.dto.user.UserQueryRequest;
-import com.shihaolu.ewhat.model.dto.user.UserRegisterRequest;
-import com.shihaolu.ewhat.model.dto.user.UserUpdateMyRequest;
-import com.shihaolu.ewhat.model.dto.user.UserUpdateRequest;
+import com.shihaolu.ewhat.model.dto.user.*;
+import com.shihaolu.ewhat.model.entity.School;
 import com.shihaolu.ewhat.model.entity.User;
+import com.shihaolu.ewhat.model.enums.StatusEnum;
 import com.shihaolu.ewhat.model.vo.LoginUserVO;
+import com.shihaolu.ewhat.model.vo.SchoolVO;
 import com.shihaolu.ewhat.model.vo.UserVO;
+import com.shihaolu.ewhat.service.SchoolService;
 import com.shihaolu.ewhat.service.UserService;
+import cn.binarywang.wx.miniapp.api.WxMaService;
+import cn.binarywang.wx.miniapp.bean.WxMaJscode2SessionResult;
+import cn.binarywang.wx.miniapp.bean.WxMaUserInfo;
+import me.chanjar.weixin.common.error.WxErrorException;
 
 import java.util.List;
 import javax.annotation.Resource;
@@ -31,6 +33,7 @@ import me.chanjar.weixin.common.bean.WxOAuth2UserInfo;
 import me.chanjar.weixin.common.bean.oauth2.WxOAuth2AccessToken;
 import me.chanjar.weixin.mp.api.WxMpService;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.BeanUtils;
 import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +44,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import static com.shihaolu.ewhat.service.impl.UserServiceImpl.SALT;
+import static com.shihaolu.ewhat.constant.UserConstant.USER_LOGIN_STATE;
 
 /**
  * 用户接口
@@ -56,9 +60,10 @@ public class UserController {
 
     @Resource
     private UserService userService;
-
     @Resource
-    private WxOpenConfig wxOpenConfig;
+    private SchoolService schoolService;
+    @Resource
+    private WxMaService wxMaService;
 
     // region 登录相关
 
@@ -105,27 +110,54 @@ public class UserController {
     }
 
     /**
-     * 用户登录（微信开放平台）
+     * 微信小程序登录
+     *
+     * @param wxMiniAppLoginRequest 小程序登录请求
+     * @param request HTTP请求
+     * @return 登录结果
      */
-    @GetMapping("/login/wx_open")
-    public BaseResponse<LoginUserVO> userLoginByWxOpen(HttpServletRequest request, HttpServletResponse response,
-            @RequestParam("code") String code) {
-        WxOAuth2AccessToken accessToken;
+    @PostMapping("/login/wx-miniapp")
+    public BaseResponse<LoginUserVO> wxMiniAppLogin(@RequestBody WxMiniAppLoginRequest wxMiniAppLoginRequest,
+                                                   HttpServletRequest request) {
+        String code = wxMiniAppLoginRequest.getCode();
+        String encryptedData = wxMiniAppLoginRequest.getEncryptedData();
+        String iv = wxMiniAppLoginRequest.getIv();
+        
+        if (StringUtils.isAnyBlank(code)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "code不能为空");
+        }
+
         try {
-            WxMpService wxService = wxOpenConfig.getWxMpService();
-            accessToken = wxService.getOAuth2Service().getAccessToken(code);
-            WxOAuth2UserInfo userInfo = wxService.getOAuth2Service().getUserInfo(accessToken, code);
-            String unionId = userInfo.getUnionId();
-            String mpOpenId = userInfo.getOpenid();
-            if (StringUtils.isAnyBlank(unionId, mpOpenId)) {
-                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "登录失败，系统错误");
+            // 1. 通过code获取session_key和openid
+            WxMaJscode2SessionResult sessionInfo = wxMaService.getUserService().getSessionInfo(code);
+            String openid = sessionInfo.getOpenid();
+            String sessionKey = sessionInfo.getSessionKey();
+
+            if (StringUtils.isBlank(openid)) {
+                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "获取微信用户信息失败");
             }
-            return ResultUtils.success(userService.userLoginByMpOpen(userInfo, request));
-        } catch (Exception e) {
-            log.error("userLoginByWxOpen error", e);
-            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "登录失败，系统错误");
+
+            // 2. 解密用户信息（如果提供了加密数据）
+            WxMaUserInfo userInfo = null;
+            if (StringUtils.isNotBlank(encryptedData) && StringUtils.isNotBlank(iv)) {
+                userInfo = wxMaService.getUserService().getUserInfo(sessionKey, encryptedData, iv);
+            }
+
+            // 3. 根据openid查找或创建用户
+            User user = userService.getOrCreateUserByWxMiniApp(openid, userInfo);
+
+            // 4. 记录用户登录态
+            request.getSession().setAttribute(USER_LOGIN_STATE, user);
+
+            return ResultUtils.success(userService.getLoginUserVO(user));
+
+        } catch (WxErrorException e) {
+            log.error("微信小程序登录失败", e);
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "微信登录失败：" + e.getError().getErrorMsg());
         }
     }
+
+
 
     /**
      * 用户注销
@@ -140,6 +172,37 @@ public class UserController {
         }
         boolean result = userService.userLogout(request);
         return ResultUtils.success(result);
+    }
+
+    @PostMapping("/selectSchool")
+    public BaseResponse<Boolean> selectSchool(@RequestBody SelectSchoolRequest selectSchoolRequest, HttpServletRequest request) {
+        // 1. 验证参数
+        ThrowUtils.throwIf(selectSchoolRequest == null, ErrorCode.PARAMS_ERROR, "请求参数不能为空");
+        Long id = selectSchoolRequest.getId();
+        ThrowUtils.throwIf(id == null, ErrorCode.PARAMS_ERROR, "学校ID不能为空");
+
+        // 2. 获取当前登录用户
+        User loginUser = userService.getLoginUser(request);
+        ThrowUtils.throwIf(loginUser == null, ErrorCode.NOT_LOGIN_ERROR, "用户未登录");
+
+        // 3. 验证学校是否存在
+        School school = schoolService.getById(id);
+        ThrowUtils.throwIf(school == null, ErrorCode.NOT_FOUND_ERROR, "学校不存在");
+        ThrowUtils.throwIf(!StatusEnum.ENABLED.getValue().equals(school.getStatus()),
+                ErrorCode.OPERATION_ERROR, "学校已禁用");
+
+        // 4. 更新用户的学校信息
+        User updateUser = new User();
+        updateUser.setId(loginUser.getId());
+        updateUser.setSchoolId(id);
+
+        boolean result = userService.updateById(updateUser);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR, "更新学校信息失败");
+
+        // 5. 可选：更新登录用户信息中的学校ID（避免后续请求需要重新查询）
+        loginUser.setSchoolId(id);
+
+        return ResultUtils.success(true);
     }
 
     /**
@@ -318,4 +381,10 @@ public class UserController {
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
         return ResultUtils.success(true);
     }
+
+
+    /**
+     * 获取当前用户的积分
+     */
+
 }

@@ -10,25 +10,26 @@ import com.shihaolu.ewhat.common.ResultUtils;
 import com.shihaolu.ewhat.constant.UserConstant;
 import com.shihaolu.ewhat.exception.BusinessException;
 import com.shihaolu.ewhat.exception.ThrowUtils;
+import com.shihaolu.ewhat.model.dto.product.ProductQueryRequest;
 import com.shihaolu.ewhat.model.dto.school.SchoolAddRequest;
 import com.shihaolu.ewhat.model.dto.school.SchoolQueryRequest;
 import com.shihaolu.ewhat.model.dto.school.SchoolUpdateRequest;
+import com.shihaolu.ewhat.model.entity.Product;
 import com.shihaolu.ewhat.model.entity.School;
 import com.shihaolu.ewhat.model.entity.User;
 import com.shihaolu.ewhat.model.enums.StatusEnum;
+import com.shihaolu.ewhat.model.vo.ProductVO;
 import com.shihaolu.ewhat.model.vo.SchoolVO;
 import com.shihaolu.ewhat.service.UserService;
 import com.shihaolu.ewhat.service.SchoolService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.BeanUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * @author: lushihao
@@ -149,6 +150,55 @@ public class SchoolController {
                 );
         return ResultUtils.success(schoolService.getSchoolVOPage(schoolPage));
     }
+
+    /**
+     * 获取菜品列表（非分页）
+     *
+     * @param schoolQueryRequest 查询条件
+     * @return 菜品列表
+     */
+    @PostMapping("/list/vo")
+    public BaseResponse<List<SchoolVO>> listSchoolVO(@RequestBody SchoolQueryRequest schoolQueryRequest) {
+        // 创建查询条件
+        QueryWrapper<School> queryWrapper = schoolService.getQueryWrapper(schoolQueryRequest);
+
+        // 只返回启用的菜品
+        queryWrapper.eq("status", StatusEnum.ENABLED.getValue());
+
+        // 获取菜品列表
+        List<School> schoolList = schoolService.list(queryWrapper);
+
+        // 转换为VO列表
+        List<SchoolVO> schoolVOList = schoolService.getSchoolVOList(schoolList);
+
+        return ResultUtils.success(schoolVOList);
+    }
+
+    
+
+    @GetMapping("/get")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<School> getSchoolById(long id, HttpServletRequest request) {
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        // 查询数据库
+        School school = schoolService.getById(id);
+        ThrowUtils.throwIf(school == null, ErrorCode.NOT_FOUND_ERROR);
+        // 获取封装类
+        return ResultUtils.success(school);
+    }
+
+
+
+    @GetMapping("/get/vo")
+    public BaseResponse<SchoolVO> getSchoolVOById(long id, HttpServletRequest request) {
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        // 查询数据库
+        School school = schoolService.getById(id);
+        ThrowUtils.throwIf(school == null, ErrorCode.NOT_FOUND_ERROR);
+        return ResultUtils.success(SchoolVO.objToVo(school));
+    }
+
+
 
 
 }

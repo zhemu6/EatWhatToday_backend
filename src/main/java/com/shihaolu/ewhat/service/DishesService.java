@@ -10,6 +10,7 @@ import com.shihaolu.ewhat.model.entity.Dishes;
 import com.shihaolu.ewhat.model.vo.DishesVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author lushihao
@@ -25,4 +26,6 @@ public interface DishesService extends IService<Dishes> {
     QueryWrapper<Dishes> getQueryWrapper(DishesQueryRequest dishesQueryRequest);
 
     Page<DishesVO> getDishesVOPage(Page<Dishes> dishesPage);
+
+    List<DishesVO> getDishesVOList(List<Dishes> dishesList);
 }

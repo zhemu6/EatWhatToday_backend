@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.shihaolu.ewhat.model.vo.SchoolVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
 * @author lushihao
@@ -25,4 +26,6 @@ public interface SchoolService extends IService<School> {
     QueryWrapper<School> getQueryWrapper(SchoolQueryRequest schoolQueryRequest);
 
     Page<SchoolVO> getSchoolVOPage(Page<School> schoolPage);
+
+    List<SchoolVO> getSchoolVOList(List<School> schoolList);
 }

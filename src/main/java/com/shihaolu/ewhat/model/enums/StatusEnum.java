@@ -1,5 +1,6 @@
 package com.shihaolu.ewhat.model.enums;
 
+import lombok.Getter;
 import org.apache.commons.lang3.ObjectUtils;
 
 import java.util.Arrays;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
  * @version: 1.0
  * create: 2025-09-05 23:32
  */
+@Getter
 public enum StatusEnum {
 
     /**
@@ -83,14 +85,6 @@ public enum StatusEnum {
      */
     public static boolean isValidValue(Integer value) {
         return getEnumByValue(value) != null;
-    }
-
-    public Integer getValue() {
-        return value;
-    }
-
-    public String getText() {
-        return text;
     }
 
     @Override

@@ -17,8 +17,7 @@ import java.io.Serializable;
 public class CanteenQueryRequest extends PageRequest implements Serializable {
 
 
-    private static final long serialVersionUID = 3332823144817218823L;
-
+    private static final long serialVersionUID = 3991515351454826847L;
     /**
      * id
      */

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shihaolu.ewhat.mapper.SignRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.shihaolu.ewhat.model.entity.SignRecord">
+            <id property="id" column="id" />
+            <result property="userId" column="userId" />
+            <result property="signDate" column="signDate" />
+            <result property="pointsEarned" column="pointsEarned" />
+            <result property="isContinuous" column="isContinuous" />
+            <result property="continuousDays" column="continuousDays" />
+            <result property="bonusPoints" column="bonusPoints" />
+            <result property="createTime" column="createTime" />
+            <result property="isDelete" column="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,userId,signDate,pointsEarned,isContinuous,continuousDays,
+        bonusPoints,createTime,isDelete
+    </sql>
+</mapper>
