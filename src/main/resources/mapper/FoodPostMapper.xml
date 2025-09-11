@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="generator.mapper.FoodPostMapper">
+
+    <resultMap id="BaseResultMap" type="com.shihaolu.ewhat.model.entity.FoodPost">
+            <id property="id" column="id" />
+            <result property="userId" column="userId" />
+            <result property="dishesId" column="dishesId" />
+            <result property="canteenId" column="canteenId" />
+            <result property="title" column="title" />
+            <result property="content" column="content" />
+            <result property="imageUrls" column="imageUrls" />
+            <result property="rating" column="rating" />
+            <result property="auditStatus" column="auditStatus" />
+            <result property="auditRemark" column="auditRemark" />
+            <result property="auditorId" column="auditorId" />
+            <result property="auditTime" column="auditTime" />
+            <result property="likeCount" column="likeCount" />
+            <result property="commentCount" column="commentCount" />
+            <result property="favoriteCount" column="favoriteCount" />
+            <result property="isHot" column="isHot" />
+            <result property="createTime" column="createTime" />
+            <result property="updateTime" column="updateTime" />
+            <result property="isDelete" column="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,userId,dishesId,canteenId,title,content,
+        imageUrls,rating,auditStatus,auditRemark,auditorId,
+        auditTime,likeCount,commentCount,favoriteCount,isHot,
+        createTime,updateTime,isDelete
+    </sql>
+</mapper>
